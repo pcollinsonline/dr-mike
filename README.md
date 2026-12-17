@@ -54,8 +54,10 @@ This is equivalent to `drMike({ turborepo: true, vitest: true, effect: true })`.
 
 ```js
 // eslint.config.js
+import { loadConfig } from '@sveltejs/load-config'
 import drMike from 'dr-mike/eslint/svelte'
-import svelteConfig from './svelte.config.js'
+
+const { config: svelteConfig } = (await loadConfig('./', { traverse: false })) ?? {}
 
 export default [
   ...drMike(),
@@ -67,6 +69,8 @@ export default [
   },
 ]
 ```
+
+SvelteKit 3 moved the Svelte config out of `svelte.config.js` and into the `sveltekit()` plugin in `vite.config.js`. `loadConfig` handles both: it reads `vite.config` first and falls back to `svelte.config`, so this snippet works on SvelteKit 2 and 3. You import `@sveltejs/load-config` directly, so add it to your own `devDependencies`. If the config fails to load, `svelteConfig` is `undefined` and linting still runs, just without your preprocessors and compiler options.
 
 The `svelte` profile relies on `svelte` being present in your project — which it always is for a Svelte codebase, so no extra install is needed.
 
@@ -107,7 +111,7 @@ Available presets:
 | Subpath | Use for |
 |---|---|
 | `dr-mike/tsconfig/base` | The strictest base. Extend if you need a custom target/module. |
-| `dr-mike/tsconfig/node` | Node 22+, `NodeNext` modules, `ES2023` lib, `.ts` import specifiers allowed. |
+| `dr-mike/tsconfig/node` | Node 22+, `NodeNext` modules, `ES2024` target and lib, `.ts` import specifiers allowed. |
 | `dr-mike/tsconfig/node-effect` | Same as `node` plus `@effect/language-service` plugin. |
 | `dr-mike/tsconfig/svelte` | Svelte/SvelteKit, `Bundler` resolution, DOM lib. |
 

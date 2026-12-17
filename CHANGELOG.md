@@ -1,5 +1,14 @@
 # dr-mike
 
+## 0.5.0
+
+### Minor Changes
+
+- 05c0480: `dr-mike/tsconfig/node` (and `node-effect`) now sets `target` and `lib` to `ES2024` (was `ES2022` / `ES2023`), mirroring upstream. Node 22, the oldest supported version, implements ES2024, so `engines` is unchanged. ES2024 APIs like `Object.groupBy` and `Promise.withResolvers` now type-check without extra `lib` entries, and projects that emit JavaScript will get ES2024 output.
+  
+  The README's Svelte example now loads the Svelte config with `@sveltejs/load-config`, so it works on SvelteKit 3, which no longer has a `svelte.config.js`.
+- 05c0480: Update bundled tooling: eslint 10.17.0, typescript-eslint ^8.76.0, eslint-plugin-unicorn ^81.0.2, eslint-plugin-svelte 3.24.1, eslint-plugin-turbo 2.11.16, eslint-plugin-perfectionist ^5.14.0, vitest and @vitest/coverage-v8 5.1.2, vite 8.4.4, and others. The unicorn major bump may report new lint errors. TypeScript stays at 6.0.3, because typescript-eslint still requires `<6.1.0`.
+
 ## 0.4.0
 
 ### Minor Changes

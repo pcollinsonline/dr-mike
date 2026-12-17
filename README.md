@@ -164,6 +164,22 @@ Defaults: `src/**/*.test.ts`, globals on, V8 coverage on over `src/**/*.{ts,tsx,
 
 The default export and `defineTestConfig`'s return value are typed as `ViteUserConfig`, so composition is checked.
 
+### If your project pins Vitest 4
+
+dr-mike bundles Vitest 5 and `@vitest/coverage-v8` 5. If something in your project pins Vitest 4, for example `@effect/vitest` before `4.0.0-rc.118` (it declares `vitest: ">=4.1.0 <5.0.0"`), pnpm installs Vitest 4 for your tests. That Vitest 4 can then load dr-mike's coverage 5 provider, and every test file fails with:
+
+```
+AssertionError: coverageFilesDirectory is required
+```
+
+Add the coverage provider that matches your Vitest version as your own dev dependency:
+
+```sh
+pnpm add -D @vitest/coverage-v8@4
+```
+
+Pin the same exact version as the Vitest you have installed (`pnpm why vitest` shows it). Remove it once you're on Vitest 5.
+
 ## Versioning & releases
 
 Uses [Changesets](https://github.com/changesets/changesets). Contributors run `pnpm changeset` to describe their change; merging the auto-generated "Version Packages" PR cuts a release and publishes to npm.

@@ -54,8 +54,10 @@ This is equivalent to `drMike({ turborepo: true, vitest: true, effect: true })`.
 
 ```js
 // eslint.config.js
+import { loadConfig } from '@sveltejs/load-config'
 import drMike from 'dr-mike/eslint/svelte'
-import svelteConfig from './svelte.config.js'
+
+const { config: svelteConfig } = (await loadConfig('./', { traverse: false })) ?? {}
 
 export default [
   ...drMike(),
@@ -67,6 +69,8 @@ export default [
   },
 ]
 ```
+
+SvelteKit 3 moved the Svelte config out of `svelte.config.js` and into the `sveltekit()` plugin in `vite.config.js`. `loadConfig` handles both: it reads `vite.config` first and falls back to `svelte.config`, so this snippet works on SvelteKit 2 and 3. You import `@sveltejs/load-config` directly, so add it to your own `devDependencies`. If the config fails to load, `svelteConfig` is `undefined` and linting still runs, just without your preprocessors and compiler options.
 
 The `svelte` profile relies on `svelte` being present in your project — which it always is for a Svelte codebase, so no extra install is needed.
 
@@ -107,7 +111,7 @@ Available presets:
 | Subpath | Use for |
 |---|---|
 | `dr-mike/tsconfig/base` | The strictest base. Extend if you need a custom target/module. |
-| `dr-mike/tsconfig/node` | Node 22+, `NodeNext` modules, `ES2023` lib, `.ts` import specifiers allowed. |
+| `dr-mike/tsconfig/node` | Node 22+, `NodeNext` modules, `ES2024` target and lib, `.ts` import specifiers allowed. |
 | `dr-mike/tsconfig/node-effect` | Same as `node` plus `@effect/language-service` plugin. |
 | `dr-mike/tsconfig/svelte` | Svelte/SvelteKit, `Bundler` resolution, DOM lib. |
 
@@ -159,6 +163,22 @@ export default mergeConfig(sharedConfig, defineConfig({ test: { name: 'my-packag
 Defaults: `src/**/*.test.ts`, globals on, V8 coverage on over `src/**/*.{ts,tsx,svelte}`, `text`/`json`/`json-summary`/`html` reporters, coverage emitted even when tests fail (`reportOnFailure`), and fully-covered files hidden from the report (`skipFull`).
 
 The default export and `defineTestConfig`'s return value are typed as `ViteUserConfig`, so composition is checked.
+
+### If your project pins Vitest 4
+
+dr-mike bundles Vitest 5 and `@vitest/coverage-v8` 5. If something in your project pins Vitest 4, for example `@effect/vitest` before `4.0.0-rc.118` (it declares `vitest: ">=4.1.0 <5.0.0"`), pnpm installs Vitest 4 for your tests. That Vitest 4 can then load dr-mike's coverage 5 provider, and every test file fails with:
+
+```
+AssertionError: coverageFilesDirectory is required
+```
+
+Add the coverage provider that matches your Vitest version as your own dev dependency:
+
+```sh
+pnpm add -D @vitest/coverage-v8@4
+```
+
+Pin the same exact version as the Vitest you have installed (`pnpm why vitest` shows it). Remove it once you're on Vitest 5.
 
 ## Versioning & releases
 
